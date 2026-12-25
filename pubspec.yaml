@@ -13,8 +13,11 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   flutter_riverpod: ^3.0.0
-  url_launcher: ^6.3.0
   path_provider: ^2.1.7
+  sanglimsoft_design:
+    git:
+      url: https://github.com/sanglimsoft-oss/design.git
+      ref: v1.1.0
   manualcamera_core:
     path: packages/manualcamera_core
 

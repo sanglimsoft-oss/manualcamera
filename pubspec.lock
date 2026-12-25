@@ -380,6 +380,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.5.0"
+  sanglimsoft_design:
+    dependency: "direct main"
+    description:
+      path: "."
+      ref: "v1.1.0"
+      resolved-ref: "94ea8690ffb6ecfe32fce8ec898c25fbaeb08ef5"
+      url: "https://github.com/sanglimsoft-oss/design.git"
+    source: git
+    version: "1.1.0"
   sky_engine:
     dependency: transitive
     description: flutter
@@ -442,7 +451,7 @@ packages:
     source: hosted
     version: "0.7.12"
   url_launcher:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: url_launcher
       sha256: e8cc955c97e06df9879140a1fe301f3d493f01b7c62dec7f46834be31d7e9fda

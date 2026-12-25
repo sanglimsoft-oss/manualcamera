@@ -65,3 +65,6 @@ ExportOptions.plist
 CLAUDE.md
 AGENTS.md
 STATUS.md
+
+# Local work on the shared design
+pubspec_overrides.yaml

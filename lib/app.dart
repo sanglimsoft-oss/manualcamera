@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:sanglimsoft_design/sanglimsoft_design.dart';
 
-import 'core/theme.dart';
 import 'features/camera/camera_page.dart';
 
 /// Lets the camera page release the camera while another page covers it.
@@ -20,8 +20,8 @@ class App extends StatelessWidget {
       locale: locale,
       supportedLocales: const [Locale('en'), Locale('ko')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: appTheme(Brightness.light),
-      darkTheme: appTheme(Brightness.dark),
+      theme: sanglimTheme(Brightness.light),
+      darkTheme: sanglimTheme(Brightness.dark),
       navigatorObservers: [routeObserver],
       home: const CameraPage(),
     );
