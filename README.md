@@ -19,6 +19,7 @@ No ads, no account, no analytics, no network access.
   on Android.
 - A compatibility table of each lens (Camera2 level, ranges, RAW) that can be
   copied.
+- Settings are restored on the next launch, with three presets (C1–C3).
 - English and Korean.
 
 ## Structure

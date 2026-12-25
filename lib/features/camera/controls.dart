@@ -5,6 +5,7 @@ import 'package:sanglimsoft_design/sanglimsoft_design.dart';
 
 import '../../core/tr.dart';
 import '../../data/camera_controller.dart';
+import 'presets.dart';
 
 enum Control { shutter, iso, focus, kelvin, ev }
 
@@ -135,7 +136,16 @@ class _ManualControlsState extends ConsumerState<ManualControls> {
           constraints: const BoxConstraints(minHeight: 56),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: SlGap.m),
-            child: _body(context, selected, spec, manualExposure),
+            child: Row(
+              children: [
+                Expanded(child: _body(context, selected, spec, manualExposure)),
+                IconButton(
+                  icon: const Icon(Icons.bookmarks_outlined),
+                  tooltip: context.tr('Presets', '프리셋'),
+                  onPressed: () => showPresets(context),
+                ),
+              ],
+            ),
           ),
         ),
         SingleChildScrollView(

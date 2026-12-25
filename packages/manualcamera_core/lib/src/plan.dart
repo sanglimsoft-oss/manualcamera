@@ -33,6 +33,31 @@ class ManualSettings {
         ev: ev == null ? this.ev : ev(),
       );
 
+  Map<String, Object> toJson() => {
+        if (shutterNs != null) 'shutterNs': shutterNs!,
+        if (iso != null) 'iso': iso!,
+        if (focus != null) 'focus': focus!,
+        if (kelvin != null) 'kelvin': kelvin!,
+        if (ev != null) 'ev': ev!,
+      };
+
+  /// Anything that is not a finite number is read as automatic.
+  factory ManualSettings.fromJson(Object? json) {
+    if (json is! Map) return const ManualSettings();
+    double? read(String key) {
+      final value = json[key];
+      return value is num && value.isFinite ? value.toDouble() : null;
+    }
+
+    return ManualSettings(
+      shutterNs: read('shutterNs'),
+      iso: read('iso'),
+      focus: read('focus'),
+      kelvin: read('kelvin'),
+      ev: read('ev'),
+    );
+  }
+
   /// Drops unsupported controls and pulls the rest into the lens's ranges.
   ManualSettings clampTo(LensInfo lens) {
     double? fit(double? value, Range? range) =>

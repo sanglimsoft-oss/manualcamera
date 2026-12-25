@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:manualcamera_core/manualcamera_core.dart';
 import 'package:path_provider/path_provider.dart';
 
 class Prefs {
@@ -13,6 +14,8 @@ class Prefs {
     this.histogram = false,
     this.peaking = false,
     this.timer = 0,
+    this.settings = const ManualSettings(),
+    this.presets = const [null, null, null],
   });
 
   final String? lensId;
@@ -27,6 +30,15 @@ class Prefs {
 
   static const timers = [0, 3, 10];
 
+  /// The manual controls as they were when the camera last closed.
+  final ManualSettings settings;
+
+  /// C1 to C3. A null slot has not been saved yet.
+  final List<ManualSettings?> presets;
+
+  Prefs withPreset(int slot, ManualSettings preset) =>
+      copyWith(presets: [...presets]..[slot] = preset);
+
   Prefs copyWith({
     String? lensId,
     bool? raw,
@@ -35,6 +47,8 @@ class Prefs {
     bool? histogram,
     bool? peaking,
     int? timer,
+    ManualSettings? settings,
+    List<ManualSettings?>? presets,
   }) => Prefs(
     lensId: lensId ?? this.lensId,
     raw: raw ?? this.raw,
@@ -43,6 +57,8 @@ class Prefs {
     histogram: histogram ?? this.histogram,
     peaking: peaking ?? this.peaking,
     timer: timer ?? this.timer,
+    settings: settings ?? this.settings,
+    presets: presets ?? this.presets,
   );
 
   Map<String, Object?> toJson() => {
@@ -53,12 +69,19 @@ class Prefs {
     'histogram': histogram,
     'peaking': peaking,
     'timer': timer,
+    'settings': settings.toJson(),
+    'presets': [for (final preset in presets) preset?.toJson()],
   };
 
   factory Prefs.fromJson(Object? json) {
     if (json is! Map) return const Prefs();
     bool flag(String key) => json[key] == true;
     final lensId = json['lensId'], timer = json['timer'];
+    final saved = json['presets'];
+    ManualSettings? preset(int slot) =>
+        saved is List && slot < saved.length && saved[slot] is Map
+        ? ManualSettings.fromJson(saved[slot])
+        : null;
     return Prefs(
       lensId: lensId is String ? lensId : null,
       raw: flag('raw'),
@@ -67,6 +90,8 @@ class Prefs {
       histogram: flag('histogram'),
       peaking: flag('peaking'),
       timer: timer is int && timers.contains(timer) ? timer : 0,
+      settings: ManualSettings.fromJson(json['settings']),
+      presets: [preset(0), preset(1), preset(2)],
     );
   }
 }

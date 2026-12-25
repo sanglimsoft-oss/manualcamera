@@ -82,7 +82,7 @@ class CameraController extends Notifier<CameraState> {
       tilt.close();
       shots.close();
     });
-    return const CameraState();
+    return CameraState(settings: ref.read(prefsProvider).settings);
   }
 
   /// Asks for permission and opens the preferred lens.
@@ -122,6 +122,11 @@ class CameraController extends Notifier<CameraState> {
   Future<void> stop() async {
     _generation++;
     _cancelTimer();
+    if (state.session != null) {
+      ref
+          .read(prefsProvider.notifier)
+          .change(_prefs.copyWith(settings: state.settings));
+    }
     state = state.copyWith(session: () => null, capturing: false);
     try {
       await _api.setVolumeShutter(false);
