@@ -1,7 +1,11 @@
-# SanglimSoft: Manual Camera
+# Manual Camera
 
 A free, open-source manual camera for Android (Camera2) and iOS (AVFoundation).
 No ads, no account, no analytics, no network access.
+
+| Camera | Compatibility |
+|---|---|
+| <img src="docs/camera.png" width="240" alt="Manual shutter control, without a live preview"> | <img src="docs/compatibility.png" width="240" alt="What a camera supports"> |
 
 ## Features
 
