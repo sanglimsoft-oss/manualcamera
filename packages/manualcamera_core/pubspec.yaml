@@ -1,0 +1,12 @@
+name: manualcamera_core
+description: Core logic of the SanglimSoft Manual Camera app.
+version: 0.1.0
+publish_to: none
+repository: https://github.com/sanglimsoft-oss/manualcamera
+
+environment:
+  sdk: ^3.5.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0
