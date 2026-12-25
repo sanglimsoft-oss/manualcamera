@@ -58,6 +58,8 @@ typedef ShotResult = ({String? name, String? failure});
 class CameraController extends Notifier<CameraState> {
   Timer? _timer;
   int _generation = 0;
+  bool _unsent = false;
+  Future<void>? _sending;
 
   /// Frame data changes many times a second, so it is kept apart from [state].
   final analysis = StreamController<Analysis>.broadcast();
@@ -154,14 +156,30 @@ class CameraController extends Notifier<CameraState> {
   Map<String, Object> _plan(CameraSession session) =>
       capturePlan(session.lens, state.settings, state.metered);
 
-  Future<void> change(ManualSettings settings) async {
+  /// Updates the controls. While the platform is busy with an earlier plan,
+  /// only the newest settings are kept and sent once it returns.
+  Future<void> change(ManualSettings settings) {
     final session = state.session;
-    if (session == null) return;
+    if (session == null) return Future.value();
     state = state.copyWith(settings: settings.clampTo(session.lens));
+    _unsent = true;
+    return _sending ??= _send();
+  }
+
+  Future<void> _send() async {
+    // Lets [change] store this future before the loop can finish.
+    await null;
     try {
-      await _api.apply(_plan(session));
+      while (_unsent) {
+        _unsent = false;
+        final session = state.session;
+        if (session == null) break;
+        await _api.apply(_plan(session));
+      }
     } on CameraFailure catch (e) {
       _lose(e.code);
+    } finally {
+      _sending = null;
     }
   }
 
