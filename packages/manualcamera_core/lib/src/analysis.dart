@@ -18,16 +18,23 @@ class LumaFrame {
     final outW = turn.isOdd ? height : width;
     final outH = turn.isOdd ? width : height;
     final out = Uint8List(outW * outH);
+    // The source index of output (0, 0), and its change per column and row.
+    var (origin, column, row) = switch (turn) {
+      1 => ((height - 1) * width, -width, 1),
+      2 => (height * width - 1, -1, -width),
+      3 => (width - 1, width, -1),
+      _ => (0, 1, width),
+    };
+    if (mirror) {
+      origin += column * (outW - 1);
+      column = -column;
+    }
+    var i = 0;
     for (var y = 0; y < outH; y++) {
+      var from = origin + row * y;
       for (var x = 0; x < outW; x++) {
-        final u = mirror ? outW - 1 - x : x;
-        final (sx, sy) = switch (turn) {
-          1 => (y, height - 1 - u),
-          2 => (width - 1 - u, height - 1 - y),
-          3 => (width - 1 - y, u),
-          _ => (u, y),
-        };
-        out[y * outW + x] = bytes[sy * width + sx];
+        out[i++] = bytes[from];
+        from += column;
       }
     }
     return LumaFrame(out, outW, outH);
@@ -48,15 +55,20 @@ List<double> histogram(LumaFrame frame, {int bins = 64}) {
 /// Pixel centres with a strong brightness step, as x, y pairs in 0..1.
 Float32List focusPeaks(LumaFrame frame, {int threshold = 48}) {
   final w = frame.width, h = frame.height, b = frame.bytes;
-  final points = <double>[];
+  // Room for every pixel, so finding a peak never grows the buffer.
+  final points = Float32List(2 * (w - 1) * (h - 1));
+  var n = 0;
   for (var y = 0; y < h - 1; y++) {
     for (var x = 0; x < w - 1; x++) {
       final i = y * w + x;
       final step = (b[i + 1] - b[i]).abs() + (b[i + w] - b[i]).abs();
-      if (step >= threshold) points.addAll([(x + 0.5) / w, (y + 0.5) / h]);
+      if (step >= threshold) {
+        points[n++] = (x + 0.5) / w;
+        points[n++] = (y + 0.5) / h;
+      }
     }
   }
-  return Float32List.fromList(points);
+  return points.sublist(0, n);
 }
 
 /// Tilt of the phone from gravity along its screen axes (x right, y up, at

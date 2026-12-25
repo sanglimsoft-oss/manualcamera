@@ -91,7 +91,13 @@ class _CameraPageState extends ConsumerState<CameraPage>
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(cameraProvider);
+    // Metering arrives twice a second and only the controls show it.
+    ref.watch(
+      cameraProvider.select(
+        (s) => (s.lenses, s.session, s.failure, s.capturing, s.countdown),
+      ),
+    );
+    final state = ref.read(cameraProvider);
     final prefs = ref.watch(prefsProvider);
     final change = ref.read(prefsProvider.notifier).change;
     Widget toggle(IconData icon, String label, bool on, Prefs next) =>
