@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:manualcamera_core/manualcamera_core.dart';
+import 'package:sanglimsoft_design/sanglimsoft_design.dart';
 
 import '../../app.dart';
 import '../../core/tr.dart';
@@ -105,11 +106,12 @@ class _CameraPageState extends ConsumerState<CameraPage>
           icon: Icon(icon),
           tooltip: label,
           isSelected: on,
-          style: IconButton.styleFrom(
-            backgroundColor: on
-                ? Theme.of(context).colorScheme.secondaryContainer
-                : null,
-          ),
+          style: on
+              ? IconButton.styleFrom(
+                  backgroundColor: Theme.of(context).colorScheme.primary,
+                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                )
+              : null,
           onPressed: () => change(next),
         );
     final session = state.session;
@@ -162,6 +164,9 @@ class _CameraPageState extends ConsumerState<CameraPage>
                   ? _Failure(code: state.failure!, onRetry: _camera.start)
                   : const Center(child: CircularProgressIndicator()),
             ),
+            // Short screens leave the room to the picture.
+            if (session != null && MediaQuery.sizeOf(context).height >= 720)
+              const SelectedValue(),
             if (state.lenses.length > 1) _Lenses(state: state),
             const ManualControls(),
             if (session != null) _ShootBar(state: state),
@@ -259,7 +264,7 @@ class _ShootBar extends ConsumerWidget {
     final rawSupported = state.session!.lens.raw;
     final raw = prefs.raw && rawSupported;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+      padding: const EdgeInsets.fromLTRB(SlGap.m, SlGap.s, SlGap.m, SlGap.m),
       child: Row(
         children: [
           Expanded(
@@ -281,12 +286,13 @@ class _ShootBar extends ConsumerWidget {
           ),
           IconButton.filled(
             key: const ValueKey('shutter'),
-            iconSize: 40,
+            iconSize: 36,
+            style: IconButton.styleFrom(fixedSize: const Size.square(72)),
             tooltip: context.tr('Take photo', '사진 찍기'),
             onPressed: state.capturing ? null : camera.shutter,
             icon: state.capturing
                 ? const SizedBox.square(
-                    dimension: 40,
+                    dimension: 36,
                     child: CircularProgressIndicator(),
                   )
                 : Icon(state.countdown > 0 ? Icons.close : Icons.camera),

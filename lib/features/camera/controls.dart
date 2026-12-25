@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:manualcamera_core/manualcamera_core.dart';
+import 'package:sanglimsoft_design/sanglimsoft_design.dart';
 
 import '../../core/tr.dart';
 import '../../data/camera_controller.dart';
@@ -76,7 +77,41 @@ _Spec _spec(BuildContext context, CameraState state, Control control) {
   };
 }
 
-/// One chip per control and the slider of the selected one.
+/// The control the slider and the large number are about.
+final _selectedControl = NotifierProvider<_Selection, Control>(_Selection.new);
+
+class _Selection extends Notifier<Control> {
+  @override
+  Control build() => Control.shutter;
+
+  void select(Control control) => state = control;
+}
+
+String _text(_Spec spec) {
+  if (spec.stops == null) return '—';
+  final shown = spec.value ?? spec.metered;
+  return shown == null ? '—' : spec.format(shown);
+}
+
+/// The value of the selected control, large.
+class SelectedValue extends ConsumerWidget {
+  const SelectedValue({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(cameraProvider);
+    if (state.session == null) return const SizedBox.shrink();
+    final spec = _spec(context, state, ref.watch(_selectedControl));
+    return HeroNumber(
+      _text(spec),
+      caption: spec.value == null
+          ? '${spec.label} · ${context.tr('Auto', '자동')}'
+          : spec.label,
+    );
+  }
+}
+
+/// The slider of the selected control and one tile per control.
 class ManualControls extends ConsumerStatefulWidget {
   const ManualControls({super.key});
 
@@ -85,69 +120,77 @@ class ManualControls extends ConsumerStatefulWidget {
 }
 
 class _ManualControlsState extends ConsumerState<ManualControls> {
-  Control _selected = Control.shutter;
-
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(cameraProvider);
     if (state.session == null) return const SizedBox.shrink();
-    final spec = _spec(context, state, _selected);
+    final selected = ref.watch(_selectedControl);
+    final spec = _spec(context, state, selected);
     final manualExposure =
         state.settings.shutterNs != null || state.settings.iso != null;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Row(
-            children: [
-              for (final control in Control.values)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
-                  child: _chip(context, state, control),
-                ),
-            ],
-          ),
-        ),
         ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 56),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: _body(context, spec, manualExposure),
+            padding: const EdgeInsets.symmetric(horizontal: SlGap.m),
+            child: _body(context, selected, spec, manualExposure),
+          ),
+        ),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: SlGap.m),
+          child: Row(
+            spacing: SlGap.s,
+            children: [
+              for (final control in Control.values)
+                _tile(context, state, control, selected),
+            ],
           ),
         ),
       ],
     );
   }
 
-  Widget _chip(BuildContext context, CameraState state, Control control) {
+  Widget _tile(
+    BuildContext context,
+    CameraState state,
+    Control control,
+    Control selected,
+  ) {
     final spec = _spec(context, state, control);
-    final shown = spec.value ?? spec.metered;
-    final auto = context.tr('Auto', '자동');
-    final text = spec.stops == null
-        ? '—'
-        : spec.value != null
-        ? spec.format(spec.value!)
-        : shown == null
-        ? auto
-        : '$auto ${spec.format(shown)}';
-    return ChoiceChip(
-      key: ValueKey(control),
-      label: Text('${spec.label} $text'),
-      selected: _selected == control,
-      onSelected: (_) => setState(() => _selected = control),
+    return SizedBox(
+      width: 112,
+      height: 60 + MediaQuery.textScalerOf(context).scale(46),
+      child: SlTile(
+        key: ValueKey(control),
+        value: _text(spec),
+        label: spec.label,
+        caption: spec.stops == null
+            ? null
+            : spec.value == null
+            ? context.tr('Auto', '자동')
+            : context.tr('Manual', '수동'),
+        selected: selected == control,
+        onTap: () => ref.read(_selectedControl.notifier).select(control),
+      ),
     );
   }
 
-  Widget _body(BuildContext context, _Spec spec, bool manualExposure) {
+  Widget _body(
+    BuildContext context,
+    Control selected,
+    _Spec spec,
+    bool manualExposure,
+  ) {
     Widget note(String text) =>
         Center(heightFactor: 1, child: Text(text, textAlign: TextAlign.center));
     final stops = spec.stops;
     if (stops == null) {
       return note(context.tr('Not supported on this device', '이 기기에서 지원 안 함'));
     }
-    if (_selected == Control.ev && manualExposure) {
+    if (selected == Control.ev && manualExposure) {
       return note(
         context.tr(
           'Set shutter and ISO to Auto to use EV.',
