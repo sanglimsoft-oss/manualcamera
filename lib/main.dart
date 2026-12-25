@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-void main() {
-  runApp(const MainApp());
-}
+import 'app.dart';
+import 'data/prefs.dart';
 
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Hello World!'))),
-    );
-  }
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final store = await PrefsStore.open();
+  final prefs = await store.load();
+  runApp(
+    ProviderScope(
+      overrides: [
+        prefsStoreProvider.overrideWithValue(store),
+        initialPrefsProvider.overrideWithValue(prefs),
+      ],
+      child: const App(),
+    ),
+  );
 }
