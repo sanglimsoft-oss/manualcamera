@@ -5,7 +5,8 @@ import 'package:sanglimsoft_design/sanglimsoft_design.dart';
 import 'features/camera/camera_page.dart';
 
 /// Lets the camera page release the camera while another page covers it.
-final routeObserver = RouteObserver<ModalRoute<void>>();
+/// Sheets and dialogs are not pages, so the camera keeps running under them.
+final routeObserver = RouteObserver<PageRoute<void>>();
 
 class App extends StatelessWidget {
   const App({super.key, this.locale});

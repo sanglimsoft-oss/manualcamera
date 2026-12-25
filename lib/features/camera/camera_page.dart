@@ -42,7 +42,7 @@ class _CameraPageState extends ConsumerState<CameraPage>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    routeObserver.subscribe(this, ModalRoute.of(context)!);
+    routeObserver.subscribe(this, ModalRoute.of(context)! as PageRoute<void>);
   }
 
   @override

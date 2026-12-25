@@ -90,6 +90,29 @@ void main() {
     expect(camera.plans.last['iso'], 100);
   });
 
+  testWidgets('a loaded preset is applied to the running camera', (
+    tester,
+  ) async {
+    final camera = FakeCamera();
+    await pumpApp(tester, camera);
+    await tester.drag(find.byType(Slider), const Offset(600, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Presets'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('save0')));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(Slider), const Offset(-600, 0));
+    await tester.pumpAndSettle();
+    expect(camera.plans.last['shutterNs'], 1000000);
+    await tester.tap(find.byTooltip('Presets'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('C1'));
+    await tester.pumpAndSettle();
+    expect(camera.plans.last['shutterNs'], 100000000);
+  });
+
   testWidgets('names unsupported controls', (tester) async {
     await pumpApp(tester, FakeCamera());
     final chip = find.byKey(const ValueKey(Control.focus));
