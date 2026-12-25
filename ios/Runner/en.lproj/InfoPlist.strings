@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "Manual Camera";
+"NSCameraUsageDescription" = "The camera is used to show the preview and take photos.";
+"NSPhotoLibraryAddUsageDescription" = "Photos you take are saved to your library.";

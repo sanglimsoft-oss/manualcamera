@@ -212,12 +212,19 @@ class CameraBridge(
 
                 override fun onError(camera: CameraDevice, error: Int) {
                     camera.close()
-                    val busy = error == ERROR_CAMERA_IN_USE || error == ERROR_MAX_CAMERAS_IN_USE
+                    val busy = error == CameraDevice.StateCallback.ERROR_CAMERA_IN_USE ||
+                        error == CameraDevice.StateCallback.ERROR_MAX_CAMERAS_IN_USE
                     lost(state, if (busy) "in_use" else "camera")
                 }
             }, handler)
         } catch (e: Exception) {
-            if (current?.opening === result) close() else main.post { texture.release() }
+            val state = current
+            if (state?.opening === result) {
+                state.opening = null
+                close()
+            } else {
+                main.post { texture.release() }
+            }
             fail(result, codeOf(e), e.message)
         }
     }
