@@ -134,11 +134,7 @@ class LensInfo {
       shutterNs: range('shutterNs'),
       iso: range('iso'),
       focus: range('focus'),
-      focusUnit: byName(
-        FocusUnit.values,
-        map['focusUnit'],
-        FocusUnit.diopter,
-      ),
+      focusUnit: byName(FocusUnit.values, map['focusUnit'], FocusUnit.diopter),
       ev: step > 0 ? range('ev') : null,
       evStep: step,
       kelvin: manualWb && gain > 1 ? _kelvin : null,

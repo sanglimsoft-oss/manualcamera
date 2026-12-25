@@ -12,8 +12,8 @@ List<double> whitePointXyz(double kelvin) {
   final y = t <= 2222
       ? -1.1063814 * x3 - 1.34811020 * x2 + 2.18555832 * x - 0.20219683
       : t <= 4000
-      ? -0.9549476 * x3 - 1.37418593 * x2 + 2.09137015 * x - 0.16748867
-      : 3.0817580 * x3 - 5.87338670 * x2 + 3.75112997 * x - 0.37001483;
+          ? -0.9549476 * x3 - 1.37418593 * x2 + 2.09137015 * x - 0.16748867
+          : 3.0817580 * x3 - 5.87338670 * x2 + 3.75112997 * x - 0.37001483;
   return [x / y, 1, (1 - x - y) / y];
 }
 
@@ -35,8 +35,8 @@ class WhiteBalanceModel {
   static WhiteBalanceModel? fromMap(Map<Object?, Object?> map) {
     List<double>? matrix(Object? v) =>
         v is List && v.length == 9 && v.every((e) => e is num && e.isFinite)
-        ? [for (final e in v) (e as num).toDouble()]
-        : null;
+            ? [for (final e in v) (e as num).toDouble()]
+            : null;
     double? kelvin(Object? v) => v is num && v > 0 ? v.toDouble() : null;
     final m1 = matrix(map['colorMatrix1']), k1 = kelvin(map['kelvin1']);
     if (m1 == null || k1 == null) return null;
@@ -63,9 +63,7 @@ class WhiteBalanceModel {
     final xyz = whitePointXyz(kelvin);
     final rgb = [
       for (var row = 0; row < 3; row++)
-        m[row * 3] * xyz[0] +
-            m[row * 3 + 1] * xyz[1] +
-            m[row * 3 + 2] * xyz[2],
+        m[row * 3] * xyz[0] + m[row * 3 + 1] * xyz[1] + m[row * 3 + 2] * xyz[2],
     ];
     if (rgb.any((v) => !v.isFinite || v <= 0)) return null;
     final strongest = rgb.reduce(math.max);

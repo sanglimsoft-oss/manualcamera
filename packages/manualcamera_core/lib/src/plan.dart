@@ -24,20 +24,21 @@ class ManualSettings {
     double? Function()? focus,
     double? Function()? kelvin,
     double? Function()? ev,
-  }) => ManualSettings(
-    shutterNs: shutterNs == null ? this.shutterNs : shutterNs(),
-    iso: iso == null ? this.iso : iso(),
-    focus: focus == null ? this.focus : focus(),
-    kelvin: kelvin == null ? this.kelvin : kelvin(),
-    ev: ev == null ? this.ev : ev(),
-  );
+  }) =>
+      ManualSettings(
+        shutterNs: shutterNs == null ? this.shutterNs : shutterNs(),
+        iso: iso == null ? this.iso : iso(),
+        focus: focus == null ? this.focus : focus(),
+        kelvin: kelvin == null ? this.kelvin : kelvin(),
+        ev: ev == null ? this.ev : ev(),
+      );
 
   /// Drops unsupported controls and pulls the rest into the lens's ranges.
   ManualSettings clampTo(LensInfo lens) {
     double? fit(double? value, Range? range) =>
         value == null || range == null || !value.isFinite
-        ? null
-        : range.clamp(value);
+            ? null
+            : range.clamp(value);
     return ManualSettings(
       shutterNs: fit(shutterNs, lens.shutterNs),
       iso: fit(iso, lens.iso),
@@ -70,8 +71,7 @@ Map<String, Object> capturePlan(
   final s = settings.clampTo(lens);
   final plan = <String, Object>{};
   final shutterRange = lens.shutterNs, isoRange = lens.iso;
-  final manualExposure =
-      (s.shutterNs != null || s.iso != null) &&
+  final manualExposure = (s.shutterNs != null || s.iso != null) &&
       shutterRange != null &&
       isoRange != null;
   if (manualExposure) {
@@ -98,9 +98,9 @@ Map<String, Object> capturePlan(
     }
   } else if (s.ev != null && lens.ev != null) {
     final index = (s.ev! / lens.evStep).round().clamp(
-      (lens.ev!.min / lens.evStep - 1e-6).ceil(),
-      (lens.ev!.max / lens.evStep + 1e-6).floor(),
-    );
+          (lens.ev!.min / lens.evStep - 1e-6).ceil(),
+          (lens.ev!.max / lens.evStep + 1e-6).floor(),
+        );
     plan['evIndex'] = index;
     plan['evBias'] = lens.ev!.clamp(index * lens.evStep);
   }

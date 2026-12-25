@@ -87,9 +87,6 @@ void main() {
       'manualWb': true,
       'maxWbGain': 4.0,
     });
-    expect(
-      capturePlan(ios, const ManualSettings(kelvin: 100))['kelvin'],
-      2500,
-    );
+    expect(capturePlan(ios, const ManualSettings(kelvin: 100))['kelvin'], 2500);
   });
 }

@@ -20,12 +20,12 @@ const _isoValues = [
 
 /// Standard stops inside [range], with the range's own ends included.
 List<double> _stops(Range range, Iterable<double> standard) => [
-  range.min,
-  for (final v in standard)
-    // Stops within 3 % of an end would read the same as the end.
-    if (v > range.min * 1.03 && v < range.max * 0.97) v,
-  range.max,
-];
+      range.min,
+      for (final v in standard)
+        // Stops within 3 % of an end would read the same as the end.
+        if (v > range.min * 1.03 && v < range.max * 0.97) v,
+      range.max,
+    ];
 
 List<double> shutterStops(Range rangeNs) =>
     _stops(rangeNs, _shutterSeconds.map((s) => s * 1e9));
@@ -35,23 +35,21 @@ List<double> isoStops(Range range) =>
 
 /// [count] evenly spaced values covering [range].
 List<double> linearStops(Range range, [int count = 41]) => [
-  for (var i = 0; i < count; i++)
-    i == count - 1
-        ? range.max
-        : range.min + (range.max - range.min) * i / (count - 1),
-];
+      for (var i = 0; i < count; i++)
+        i == count - 1
+            ? range.max
+            : range.min + (range.max - range.min) * i / (count - 1),
+    ];
 
 List<double> kelvinStops(Range range) =>
     linearStops(range, ((range.max - range.min) / 100).round() + 1);
 
 List<double> evStops(Range range, double step) => [
-  for (
-    var i = (range.min / step - 1e-6).ceil();
-    i <= (range.max / step + 1e-6).floor();
-    i++
-  )
-    range.clamp(i * step),
-];
+      for (var i = (range.min / step - 1e-6).ceil();
+          i <= (range.max / step + 1e-6).floor();
+          i++)
+        range.clamp(i * step),
+    ];
 
 /// Index of the stop closest to [value].
 int nearestStop(List<double> stops, double value) {

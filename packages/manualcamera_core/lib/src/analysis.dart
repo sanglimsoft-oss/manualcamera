@@ -9,8 +9,7 @@ class LumaFrame {
   final int width;
   final int height;
 
-  bool get isValid =>
-      width > 0 && height > 0 && bytes.length >= width * height;
+  bool get isValid => width > 0 && height > 0 && bytes.length >= width * height;
 
   /// Rotates clockwise by [degrees] (a multiple of 90), then mirrors
   /// left to right when [mirror] is set.
