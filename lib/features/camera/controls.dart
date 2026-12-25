@@ -210,7 +210,6 @@ class _ManualControlsState extends ConsumerState<ManualControls> {
                   value: index.toDouble(),
                   max: stops.length - 1,
                   divisions: stops.length - 1,
-                  label: spec.format(stops[index]),
                   semanticFormatterCallback: (v) =>
                       spec.format(stops[v.round()]),
                   onChanged: (v) =>
